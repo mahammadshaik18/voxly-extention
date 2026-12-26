@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Woxly — Live Vocabulary Helper</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Top Header -->
+      <header class="header">
+        <div class="brand">
+          <img src="../icons/icon32.png" alt="Woxly" class="brand-icon" />
+          <div class="brand-text">
+            <span class="brand-name">Woxly</span>
+            <span class="status-line" id="statusLine">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText">Ready to listen</span>
+            </span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Control Card -->
+      <section class="control-card">
+        <div class="control-row">
+          <button class="listen-btn" id="listenBtn">
+            <span class="pulse-ring"></span>
+            <span class="btn-icon" id="listenIcon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M8 5.14v14l11-7-11-7z"></path>
+              </svg>
+            </span>
+            <span id="listenLabel">Start Listening</span>
+          </button>
+          <button class="demo-chip" id="demoBtn" title="Run a short sample podcast">
+            Demo
+          </button>
+        </div>
+
+        <div class="mode-pills" role="tablist" aria-label="Listening source mode">
+          <button class="mode-pill active" data-mode="captions" title="Reads YouTube timed captions, live CC, and HTML5 subtitles silently">
+            Auto Captions
+          </button>
+          <button class="mode-pill" data-mode="mic" title="Uses your mic to listen to podcasts played on speakers">
+            Live Mic
+          </button>
+          <button class="mode-pill" data-mode="tab_audio" title="Direct tab audio capture with optional Gemini/OpenAI API key">
+            Tab Audio AI
+          </button>
+        </div>
+
+        <div class="sensitivity-row">
+          <span class="sens-label">Pop up on:</span>
+          <div class="segmented" id="sensitivityGroup">
+            <button class="seg-btn" data-threshold="2">All New</button>
+            <button class="seg-btn active" data-threshold="3">Nearly Heavy +</button>
+            <button class="seg-btn" data-threshold="4">Heavy Only</button>
+          </div>
+        </div>
+
+        <div class="media-bar" id="mediaBar">
+          <span class="media-source" id="sourceLabel">YouTube &amp; podcast captions ready</span>
+        </div>
+      </section>
+
+      <!-- Alert / Guidance Banner -->
+      <div class="notice-banner hidden" id="noticeBanner"></div>
+
+      <!-- Live Spoken Transcript Ticker -->
+      <section class="ticker-card" id="tickerCard">
+        <div class="ticker-head">
+          <span class="ticker-title">Live Heard</span>
+          <div class="legend">
+            <span class="dot-legend simple">Simple</span>
+            <span class="dot-legend common">Common</span>
+            <span class="dot-legend nearly">Near Heavy</span>
+            <span class="dot-legend heavy">Heavy</span>
+          </div>
+        </div>
+        <div class="ticker-words" id="tickerWords">
+          <span class="ticker-placeholder">Play a YouTube video or podcast and click Start Listening. Tap any word here to check its meaning.</span>
+        </div>
+      </section>
+
+      <!-- Hero Pop-Up Meaning Card -->
+      <section class="hero-slot" id="heroSlot">
+        <div class="empty-hero" id="emptyHero">
+          <div class="empty-orb">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </div>
+          <h3>Heavy words will pop up here</h3>
+          <p>Keep watching without pausing — whenever the speaker uses a term above common level, Woxly explains it simply right here.</p>
+          <button class="try-demo-btn" id="tryDemoEmptyBtn">Try Sample Podcast</button>
+        </div>
+
+        <article class="hero-card hidden" id="heroCard">
+          <div class="hero-top">
+            <div class="hero-badges">
+              <span class="level-badge" id="heroLevelBadge">Heavy</span>
+              <span class="cat-badge" id="heroCatBadge">Podcast</span>
+              <span class="origin-tag" id="heroOrigin">Offline</span>
+            </div>
+            <div class="hero-actions">
+              <button class="card-action" id="heroSpeakBtn" title="Pronounce clearly">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </button>
+              <button class="card-action" id="heroSaveBtn" title="Save to vocabulary notebook">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </button>
+              <button class="card-action" id="heroKnowBtn" title="I already know this word — hide it in future">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-word-line">
+            <h2 class="hero-word" id="heroWord">ubiquitous</h2>
+            <span class="hero-pos" id="heroPos">adj</span>
+            <span class="hero-phonetic" id="heroPhonetic"></span>
+          </div>
+
+          <p class="hero-meaning" id="heroMeaning"></p>
+
+          <div class="easy-box" id="heroEasyBox">
+            <span class="mini-label">In easy words</span>
+            <p id="heroEasy"></p>
+          </div>
+
+          <div class="hinglish-box hidden" id="heroHinglishBox">
+            <span class="mini-label">Hinglish</span>
+            <span id="heroHinglish"></span>
+          </div>
+
+          <div class="context-box hidden" id="heroContextBox">
+            <div class="context-head">
+              <span class="mini-label">Heard in</span>
+              <button class="jump-btn hidden" id="heroJumpBtn" title="Jump video to this moment">↺ 0:00</button>
+            </div>
+            <p id="heroContext"></p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Tabs: Feed / Saved / Stats -->
+      <section class="tabs-section">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="feed">
+            Feed <span class="tab-count" id="feedCount">0</span>
+          </button>
+          <button class="tab-btn" data-tab="saved">
+            Saved <span class="tab-count" id="savedCount">0</span>
+          </button>
+          <button class="tab-btn" data-tab="stats">Stats</button>
+        </div>
+
+        <!-- Feed Panel -->
+        <div class="tab-panel active" id="tab-feed">
+          <div class="feed-filters">
+            <button class="filter-chip active" data-filter="all">All</button>
+            <button class="filter-chip" data-filter="4">Heavy</button>
+            <button class="filter-chip" data-filter="3">Near Heavy</button>
+            <button class="filter-chip" data-filter="phrase">Idioms</button>
+            <button class="clear-link" id="clearFeedBtn">Clear</button>
+          </div>
+          <div class="word-list" id="feedList">
+            <div class="list-empty">No heavy words caught yet in this session.</div>
+          </div>
+        </div>
+
+        <!-- Saved Panel -->
+        <div class="tab-panel" id="tab-saved">
+          <div class="saved-toolbar">
+            <span class="saved-note">Your personal wordbook</span>
+            <div class="saved-btns">
+              <button class="text-btn" id="exportSavedBtn">Export CSV</button>
+              <button class="text-btn danger" id="clearSavedBtn">Clear</button>
+            </div>
+          </div>
+          <div class="word-list" id="savedList">
+            <div class="list-empty">Click the star icon on any word card to save it here.</div>
+          </div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="tab-panel" id="tab-stats">
+          <div class="stats-bar-wrap">
+            <div class="stats-bar">
+              <div class="bar-seg simple" id="barSimple" style="width:0%"></div>
+              <div class="bar-seg common" id="barCommon" style="width:0%"></div>
+              <div class="bar-seg nearly" id="barNearly" style="width:0%"></div>
+              <div class="bar-seg heavy" id="barHeavy" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-tile simple">
+              <span class="stat-num" id="statSimple">0</span>
+              <span class="stat-lbl">Simple</span>
+            </div>
+            <div class="stat-tile common">
+              <span class="stat-num" id="statCommon">0</span>
+              <span class="stat-lbl">Common</span>
+            </div>
+            <div class="stat-tile nearly">
+              <span class="stat-num" id="statNearly">0</span>
+              <span class="stat-lbl">Nearly Heavy</span>
+            </div>
+            <div class="stat-tile heavy">
+              <span class="stat-num" id="statHeavy">0</span>
+              <span class="stat-lbl">Heavy</span>
+            </div>
+          </div>
+          <div class="stats-footer">
+            <span>Total words scanned: <strong id="statTotal">0</strong></span>
+            <span>Known (muted): <strong id="statKnown">0</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manual Lookup Bar -->
+      <footer class="lookup-bar">
+        <form id="lookupForm" class="lookup-form">
+          <input
+            type="text"
+            id="lookupInput"
+            placeholder="Type any word to check meaning…"
+            autocomplete="off"
+          />
+          <button type="submit" class="lookup-submit" aria-label="Look up word">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </div>
+
+    <!-- Settings Drawer -->
+    <div class="drawer-backdrop hidden" id="settingsBackdrop">
+      <div class="drawer">
+        <div class="drawer-head">
+          <h3>Woxly Settings</h3>
+          <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+        </div>
+        <div class="drawer-body">
+          <label class="toggle-row">
+            <div>
+              <strong>Show Hinglish hint</strong>
+              <span>Short Romanized Hindi cue on curated &amp; AI cards</span>
+            </div>
+            <input type="checkbox" id="optHinglish" checked />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <strong>Mini toast on video</strong>
+              <span>Subtle corner pop-up over the video itself</span>
+            </div>
+            <input type="checkbox" id="optToast" />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <strong>Skip repeated words</strong>
+              <span>Only pop up each word once per session</span>
+            </div>
+            <input type="checkbox" id="optDedupe" checked />
+          </label>
+
+          <div class="field-group">
+            <label for="optSpeechRate">Pronunciation speed</label>
+            <select id="optSpeechRate">
+              <option value="0.78">0.78x — Slow &amp; clear</option>
+              <option value="0.9">0.9x — Balanced (Recommended)</option>
+              <option value="1.0">1.0x — Normal</option>
+            </select>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="ai-section">
+            <div class="ai-head">
+              <strong>Optional AI &amp; Tab Audio Keys</strong>
+              <span>Stored only in your browser</span>
+            </div>
+            <p class="ai-desc">
+              Woxly works free without any key on YouTube &amp; captioned sites. Add a key only if you want context-aware Gemini meanings or <strong>Tab Audio AI</strong> for podcasts without captions while wearing headphones.
+            </p>
+            <div class="field-group">
+              <label for="optGeminiKey">Gemini API Key (free tier works)</label>
+              <input type="password" id="optGeminiKey" placeholder="AIza…" autocomplete="off" />
+            </div>
+            <label class="toggle-row">
+              <div>
+                <strong>AI context explanations</strong>
+                <span>Use Gemini for exact sentence meaning</span>
+              </div>
+              <input type="checkbox" id="optAiContext" />
+            </label>
+            <div class="field-group">
+              <label for="optOpenAiKey">OpenAI API Key (optional Whisper)</label>
+              <input type="password" id="optOpenAiKey" placeholder="sk-…" autocomplete="off" />
+            </div>
+            <div class="field-group">
+              <label for="optTabProvider">Tab Audio provider</label>
+              <select id="optTabProvider">
+                <option value="gemini">Gemini 2.0 Flash Audio</option>
+                <option value="openai">OpenAI Whisper</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="danger-zone">
+            <button class="secondary-btn" id="resetKnownBtn">
+              Reset "I know this" words (<span id="knownCountBtn">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>
